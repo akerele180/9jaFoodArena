@@ -249,6 +249,20 @@ add_filter(
 	99
 );
 
+// Keep the Phone label honest: some payment plugins mark it optional on screen
+// while checkout still requires it.
+add_filter(
+	'woocommerce_form_field_args',
+	function ( $args, $key ) {
+		if ( 'billing_phone' === $key ) {
+			$args['required'] = true;
+		}
+		return $args;
+	},
+	PHP_INT_MAX,
+	2
+);
+
 // The pickup/delivery choice must match the shipping method.
 add_action(
 	'woocommerce_after_checkout_validation',

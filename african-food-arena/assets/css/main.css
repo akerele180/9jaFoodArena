@@ -429,13 +429,25 @@ button[name="update_cart"] { background: transparent; border-color: var(--line);
 .afa-type__opt input:focus-visible + .afa-type__label { outline: 3px solid var(--blue); outline-offset: 2px; }
 .afa-type__note { margin: .75rem 0 0; padding: .7rem 1rem; border-radius: var(--radius); background: var(--warm); font-weight: 600; }
 
-/* Address is only needed for delivery */
-html.afa-type-pickup #billing_address_1_field,
-html.afa-type-pickup #billing_address_2_field,
-html.afa-type-pickup #billing_city_field,
-html.afa-type-pickup #billing_state_field,
-html.afa-type-pickup #billing_postcode_field,
-html.afa-type-pickup #billing_country_field { display: none; }
+/* Address is only needed for delivery (the form gets .afa-is-pickup from main.js) */
+form.checkout.afa-is-pickup #billing_address_1_field,
+form.checkout.afa-is-pickup #billing_address_2_field,
+form.checkout.afa-is-pickup #billing_city_field,
+form.checkout.afa-is-pickup #billing_state_field,
+form.checkout.afa-is-pickup #billing_postcode_field,
+form.checkout.afa-is-pickup #billing_country_field { display: none; }
+
+/* All payment options live in the order summary. Hide the express buttons
+   (Apple Pay, Google Pay, Amazon Pay, Link, PayPal) payment plugins add above the form. */
+.afa-checkout__main [id^="wc-stripe-express-checkout"],
+.afa-checkout__main [id^="wc-stripe-payment-request"],
+.afa-checkout__main .wc-stripe-express-checkout-wrapper,
+.afa-checkout__main .wcpay-express-checkout-wrapper,
+.afa-checkout__main [id^="wcpay-express-checkout"],
+.afa-checkout__main [id^="ppc-button"],
+.afa-checkout__main .ppcp-express-checkout,
+.woocommerce-checkout .wc-square-wallet-buttons,
+.woocommerce-checkout #wc-square-digital-wallet { display: none !important; }
 
 #payment { background: transparent; }
 #payment ul.payment_methods { list-style: none; margin: 1.25rem 0; padding: 0; display: grid; gap: .6rem; }

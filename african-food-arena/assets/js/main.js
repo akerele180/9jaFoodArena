@@ -30,6 +30,9 @@
 			radio.checked = radio.value === type;
 		});
 
+		var form = document.querySelector('form.checkout');
+		if (form) { form.classList.toggle('afa-is-pickup', type === 'pickup'); }
+
 		if (persist) { saveType(type); }
 		syncCheckout();
 	}
@@ -149,4 +152,11 @@
 	/* ---------- Init ---------- */
 
 	setType(currentType(), false);
+
+	// Browsers can restore an earlier radio selection after the page loads.
+	// Whatever the customer sees selected is the truth.
+	window.addEventListener('pageshow', function () {
+		var checked = document.querySelector('input[name="afa_order_type"]:checked');
+		if (checked && checked.value !== currentType()) { setType(checked.value, true); }
+	});
 })();
