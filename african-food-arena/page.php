@@ -1,0 +1,25 @@
+<?php
+/**
+ * Pages. Cart, checkout and account pages get the wide layout.
+ *
+ * @package afa
+ */
+
+$wide = function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() );
+
+get_header();
+?>
+<main id="main" class="afa-main">
+	<div class="afa-wrap <?php echo $wide ? '' : 'afa-wrap--narrow'; ?>">
+		<?php while ( have_posts() ) : the_post(); ?>
+			<article <?php post_class(); ?>>
+				<header class="afa-pagehead">
+					<h1><?php the_title(); ?></h1>
+				</header>
+				<div class="afa-content"><?php the_content(); ?></div>
+			</article>
+		<?php endwhile; ?>
+	</div>
+</main>
+<?php
+get_footer();
