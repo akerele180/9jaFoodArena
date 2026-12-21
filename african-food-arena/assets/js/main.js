@@ -121,7 +121,12 @@
 			openDrawer();
 			return;
 		}
-		if (event.target.closest('[data-afa-close]')) { closeDrawer(); }
+		var closer = event.target.closest('[data-afa-close]');
+		if (closer) {
+			// A link to the page you're already on should just close the drawer.
+			if (closer.tagName === 'A' && closer.pathname === window.location.pathname) { event.preventDefault(); }
+			closeDrawer();
+		}
 	});
 
 	document.addEventListener('keydown', function (event) {
@@ -282,8 +287,8 @@
 	function findNotices(root) {
 		var found = [];
 		if (!root || root.nodeType !== 1) { return found; }
-		if (root.matches('.woocommerce-message')) { found.push(root); }
-		root.querySelectorAll('.woocommerce-message').forEach(function (n) { found.push(n); });
+		if (root.matches('.woocommerce-message:not(.woocommerce-info)')) { found.push(root); }
+		root.querySelectorAll('.woocommerce-message:not(.woocommerce-info)').forEach(function (n) { found.push(n); });
 		return found;
 	}
 

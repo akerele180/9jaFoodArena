@@ -74,6 +74,7 @@ get_header();
 			</section>
 		<?php endif; ?>
 
+		<?php if ( afa_menu_has_products() ) : ?>
 		<section class="afa-section" aria-labelledby="afa-popular-title">
 			<div class="afa-wrap">
 				<div class="afa-section__head">
@@ -89,6 +90,13 @@ get_header();
 				?>
 			</div>
 		</section>
+		<?php else : ?>
+			<section class="afa-section">
+				<div class="afa-wrap">
+					<?php echo afa_empty_state( current_user_can( 'manage_woocommerce' ) ? 'owner' : 'soon' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+				</div>
+			</section>
+		<?php endif; ?>
 
 	<?php endif; ?>
 

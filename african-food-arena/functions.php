@@ -14,6 +14,7 @@ define( 'AFA_VERSION', '1.0.0' );
 require_once get_template_directory() . '/inc/store.php';
 require_once get_template_directory() . '/inc/customizer.php';
 require_once get_template_directory() . '/inc/woocommerce.php';
+require_once get_template_directory() . '/inc/empty-states.php';
 
 /**
  * Theme setup.
