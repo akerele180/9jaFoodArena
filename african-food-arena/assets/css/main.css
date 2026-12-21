@@ -329,6 +329,7 @@ html.afa-js .woocommerce-message:not(.woocommerce-info) { display: none; }
 .afa-toast { pointer-events: auto; display: flex; align-items: center; gap: .85rem; padding: .8rem .75rem .8rem 1rem; border-radius: 16px; background: var(--midnight); color: #fff; box-shadow: 0 14px 34px rgba(7, 21, 68, .35); animation: afa-toast-in .25s ease-out; transition: opacity .25s, transform .25s; }
 .afa-toast.is-leaving { opacity: 0; transform: translateY(8px); }
 .afa-toast__icon { flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: #2fbf71; display: grid; place-items: center; font-weight: 800; font-size: .95rem; }
+.afa-toast--error .afa-toast__icon { background: var(--pepper); }
 .afa-toast p { margin: 0; flex: 1; font-weight: 600; line-height: 1.35; }
 .afa-toast__action { flex: none; color: var(--saffron); font-weight: 800; white-space: nowrap; }
 .afa-toast__action:hover { color: #fff; }
@@ -389,6 +390,21 @@ textarea { min-height: 6.5rem; resize: vertical; }
 .woocommerce-checkout .col2-set > div + div { margin-top: 1.5rem; }
 .woocommerce-additional-fields > h3 { display: none; }
 .clear { clear: both; }
+
+/* Quantity only after adding: Add button first, then a - 1 + stepper */
+.single-product form.variations_form .quantity { display: none; }
+.afa-buy { display: inline-flex; }
+.afa-buy .afa-stepper { display: none; align-items: center; gap: .15rem; padding: 3px; border-radius: 999px; background: var(--saffron); }
+.afa-buy.is-in-cart .afa-stepper { display: inline-flex; }
+.afa-buy.is-in-cart .afa-buy__add { display: none; }
+.afa-buy.is-busy .afa-buy__add { opacity: .6; pointer-events: none; }
+.afa-stepper__btn { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 0; border-radius: 50%; background: #fff; color: var(--midnight); font: 700 1.3rem/1 var(--font-body); cursor: pointer; transition: background-color .15s, color .15s; }
+.afa-stepper__btn:hover:not(:disabled) { background: var(--midnight); color: #fff; }
+.afa-stepper__btn:disabled { opacity: .45; cursor: not-allowed; }
+.afa-stepper__qty { min-width: 2.2rem; text-align: center; font-weight: 800; color: var(--midnight); }
+.afa-buy--single .afa-buy__add { padding: 1rem 2.25rem; font-size: 1.15rem; }
+.afa-buy--single .afa-stepper__btn { width: 2.9rem; height: 2.9rem; font-size: 1.5rem; }
+.afa-buy--single .afa-stepper__qty { min-width: 3.2rem; font-size: 1.25rem; }
 
 /* Single dish */
 .afa-back { display: inline-flex; align-items: center; gap: .4rem; margin-block: 1.5rem; font-weight: 700; text-decoration: none; }
@@ -553,7 +569,36 @@ form.checkout.afa-is-pickup #billing_country_field { display: none; }
 .woocommerce-MyAccount-navigation .is-active a, .woocommerce-MyAccount-navigation a:hover { background: var(--warm); }
 .woocommerce-account:not(.logged-in) .woocommerce, .woocommerce-account .woocommerce:has(.u-columns) { display: block; }
 .u-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
-.woocommerce-form-login, .woocommerce-form-register { border: 2px solid var(--line); border-radius: var(--radius-lg); padding: 1.5rem; }
+
+/* Login and registration */
+.afa-auth { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); margin-block: clamp(1.5rem, 4vw, 3rem) 1rem; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 28px; box-shadow: 0 24px 60px rgba(7, 21, 68, .1); }
+.afa-auth__aside { display: flex; flex-direction: column; justify-content: center; padding: clamp(2rem, 4vw, 3.5rem); background: var(--blue); color: #fff; }
+.afa-auth__media { width: min(230px, 70%); aspect-ratio: 1; margin: 0 0 2.5rem 12px; overflow: hidden; border: 8px solid #fff; border-radius: 50%; background: #fff; box-shadow: 0 0 0 8px var(--blue), 0 0 0 12px #fff; }
+.afa-auth__media img { width: 100%; height: 100%; object-fit: cover; }
+.afa-auth__media.is-art img { object-fit: contain; padding: 7%; }
+.afa-auth__aside h2 { color: #fff; font-size: clamp(1.9rem, 3.2vw, 2.6rem); margin-bottom: 1.1rem; max-width: 12ch; }
+.afa-auth__perks { display: grid; gap: .8rem; margin: 0; padding: 0; list-style: none; }
+.afa-auth__perks li { position: relative; padding-left: 2.1rem; color: #dbe6ff; line-height: 1.4; }
+.afa-auth__perks li::before { content: "\2713"; position: absolute; left: 0; top: .05rem; display: grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; background: var(--saffron); color: var(--midnight); font-size: .8rem; font-weight: 800; }
+.afa-auth__main { padding: clamp(1.75rem, 4vw, 3.5rem); align-self: center; }
+.afa-auth__tabs { display: inline-flex; margin-bottom: 1.75rem; padding: 4px; border-radius: 999px; background: var(--warm); }
+.afa-auth__tabs button { padding: .55rem 1.4rem; border: 0; border-radius: 999px; background: transparent; color: var(--midnight); font: 700 1rem var(--font-body); cursor: pointer; }
+.afa-auth__tabs button[aria-selected="true"] { background: var(--blue); color: #fff; }
+html:not(.afa-js) .afa-auth__tabs { display: none; }
+html:not(.afa-js) .afa-auth__panel + .afa-auth__panel { margin-top: 2.5rem; padding-top: 2.5rem; border-top: 1px solid var(--line); }
+.afa-auth__panel h1, .afa-auth__panel h2 { font-size: clamp(2rem, 4vw, 2.8rem); margin-bottom: .3rem; }
+.afa-auth__sub, .afa-auth__hint { color: var(--muted); }
+.afa-auth__sub { margin-bottom: 1.5rem; }
+.afa-auth .woocommerce-form { margin: 0; padding: 0; border: 0; }
+.afa-auth .form-row { position: relative; }
+.afa-auth #password { padding-right: 5rem; }
+.afa-pw-toggle { position: absolute; right: .6rem; bottom: .55rem; padding: .4rem .75rem; border: 0; border-radius: 999px; background: var(--warm); color: var(--midnight); font: 700 .85rem var(--font-body); cursor: pointer; }
+.afa-pw-toggle:hover { background: var(--saffron); }
+.woocommerce-form-login__rememberme { display: flex !important; align-items: center; gap: .55rem; margin-bottom: 1rem !important; font-weight: 600 !important; cursor: pointer; }
+.woocommerce-form-login__rememberme input { width: 1.15rem; height: 1.15rem; accent-color: var(--blue); }
+.afa-auth .woocommerce-form-login__submit, .afa-auth .woocommerce-form-register__submit { width: 100%; padding: 1rem; font-size: 1.1rem; }
+.afa-auth .lost_password { margin: 1.1rem 0 0; text-align: center; }
+.afa-auth .lost_password a { font-weight: 700; }
 
 /* Responsive ------------------------------------------------------------- */
 @media (max-width: 960px) {
@@ -561,6 +606,8 @@ form.checkout.afa-is-pickup #billing_country_field { display: none; }
 	.afa-hero__media { width: min(calc(100% - 36px), 360px); order: -1; justify-self: start; }
 	.afa-steps { grid-template-columns: 1fr; gap: 2rem; }
 	.afa-visit__grid, .afa-footer__grid, .u-columns { grid-template-columns: 1fr; gap: 2rem; }
+	.afa-auth { grid-template-columns: 1fr; }
+	.afa-auth__aside { display: none; }
 	.single-product div.product, .afa-checkout, .woocommerce-account .woocommerce { grid-template-columns: minmax(0, 1fr); }
 	.afa-checkout__side, .cart-collaterals { position: static; }
 	.woocommerce-cart .woocommerce:has(.woocommerce-cart-form) { display: block; }
@@ -594,6 +641,8 @@ form.checkout.afa-is-pickup #billing_country_field { display: none; }
 	.afa-dish__foot { flex-direction: column; align-items: stretch; gap: .5rem; }
 	.afa-dish__price { font-size: 1.2rem; }
 	.afa-dish .button { width: 100%; padding: .55rem 1rem; }
+	.afa-dish .afa-buy { display: flex; width: 100%; }
+	.afa-dish .afa-buy .afa-stepper { width: 100%; justify-content: space-between; }
 
 	.woocommerce-billing-fields__field-wrapper, .woocommerce-additional-fields__field-wrapper { grid-template-columns: 1fr; }
 	.woocommerce-cart-form__contents tr.cart_item { grid-template-columns: 5.25rem minmax(0, 1fr) auto; gap: .35rem 1rem; }

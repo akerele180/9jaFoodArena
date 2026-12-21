@@ -15,6 +15,7 @@ require_once get_template_directory() . '/inc/store.php';
 require_once get_template_directory() . '/inc/customizer.php';
 require_once get_template_directory() . '/inc/woocommerce.php';
 require_once get_template_directory() . '/inc/empty-states.php';
+require_once get_template_directory() . '/inc/cart-ajax.php';
 
 /**
  * Theme setup.

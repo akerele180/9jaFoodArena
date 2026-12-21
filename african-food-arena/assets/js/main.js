@@ -243,7 +243,7 @@
 
 	var toastBox = null;
 
-	function showToast(text, action) {
+	function showToast(text, action, kind) {
 		if (!toastBox) {
 			toastBox = document.createElement('div');
 			toastBox.className = 'afa-toasts';
@@ -258,7 +258,8 @@
 		var icon = document.createElement('span');
 		icon.className = 'afa-toast__icon';
 		icon.setAttribute('aria-hidden', 'true');
-		icon.textContent = '\u2713';
+		icon.textContent = kind === 'error' ? '!' : '\u2713';
+		if (kind === 'error') { toast.classList.add('afa-toast--error'); }
 
 		var msg = document.createElement('p');
 		msg.textContent = text;
@@ -325,6 +326,152 @@
 			m.addedNodes.forEach(function (node) { findNotices(node).forEach(noticeToToast); });
 		});
 	}).observe(document.body, { childList: true, subtree: true });
+
+	/* ---------- Add to cart, then adjust the quantity ---------- */
+
+	var cartCfg = window.afaCart || null;
+	var stepTimers = {};
+
+	function boxesFor(id) {
+		return document.querySelectorAll('.afa-buy[data-product-id="' + id + '"]');
+	}
+
+	function paintBuy(box, qty) {
+		var max = parseInt(box.getAttribute('data-max'), 10);
+		var out = box.querySelector('.afa-stepper__qty');
+		var plus = box.querySelector('[data-afa-step="1"]');
+		box.setAttribute('data-qty', qty);
+		box.classList.toggle('is-in-cart', qty > 0);
+		if (out) { out.textContent = qty; }
+		if (plus) { plus.disabled = !isNaN(max) && qty >= max; }
+	}
+
+	function applyFragments(fragments) {
+		Object.keys(fragments || {}).forEach(function (selector) {
+			document.querySelectorAll(selector).forEach(function (el) {
+				var tpl = document.createElement('template');
+				tpl.innerHTML = String(fragments[selector]).trim();
+				if (tpl.content.firstElementChild) { el.replaceWith(tpl.content.firstElementChild); }
+			});
+		});
+	}
+
+	function sendQuantity(productId, quantity) {
+		var body = new URLSearchParams();
+		body.set('product_id', productId);
+		body.set('quantity', quantity);
+		body.set('nonce', cartCfg.nonce);
+		return fetch(cartCfg.url, {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+			body: body.toString()
+		}).then(function (response) { return response.json(); });
+	}
+
+	function commitQuantity(box, qty, firstAdd) {
+		var id = box.getAttribute('data-product-id');
+		var name = box.getAttribute('data-name') || '';
+		var before = parseInt(box.getAttribute('data-synced') || '0', 10);
+
+		box.setAttribute('data-busy', '1');
+		box.classList.add('is-busy');
+
+		return sendQuantity(id, qty).then(function (res) {
+			if (!res || !res.success) {
+				throw new Error((res && res.data && res.data.message) || '');
+			}
+			var data = res.data;
+			boxesFor(id).forEach(function (b) {
+				paintBuy(b, data.quantity);
+				b.setAttribute('data-synced', data.quantity);
+			});
+			applyFragments(data.fragments);
+			if (data.message) { showToast(data.message, null, 'error'); }
+			if (firstAdd && data.quantity > 0) {
+				if (box.classList.contains('afa-buy--single')) {
+					showToast('\u201c' + name + '\u201d has been added to your cart.', { href: cartCfg.cartUrl, label: 'View cart' });
+				} else {
+					openDrawer();
+				}
+			}
+		}).catch(function (err) {
+			boxesFor(id).forEach(function (b) { paintBuy(b, before); });
+			showToast(err && err.message ? err.message : 'We couldn\u2019t update your cart. Please try again.', null, 'error');
+		}).then(function () {
+			box.removeAttribute('data-busy');
+			box.classList.remove('is-busy');
+		});
+	}
+
+	document.addEventListener('click', function (event) {
+		if (!cartCfg) { return; }
+
+		var addBtn = event.target.closest('[data-afa-add]');
+		if (addBtn) {
+			var addBox = addBtn.closest('.afa-buy');
+			if (!addBox || addBox.hasAttribute('data-busy')) { return; }
+			paintBuy(addBox, 1);
+			commitQuantity(addBox, 1, true);
+			return;
+		}
+
+		var stepBtn = event.target.closest('[data-afa-step]');
+		if (stepBtn) {
+			var box = stepBtn.closest('.afa-buy');
+			if (!box) { return; }
+			var max = parseInt(box.getAttribute('data-max'), 10);
+			var next = (parseInt(box.getAttribute('data-qty'), 10) || 0) + parseInt(stepBtn.getAttribute('data-afa-step'), 10);
+			if (next < 0) { next = 0; }
+			if (!isNaN(max) && next > max) { next = max; }
+			paintBuy(box, next);
+
+			// Group quick taps into one update.
+			var id = box.getAttribute('data-product-id');
+			clearTimeout(stepTimers[id]);
+			var run = function () {
+				if (box.hasAttribute('data-busy')) { stepTimers[id] = setTimeout(run, 300); return; }
+				commitQuantity(box, parseInt(box.getAttribute('data-qty'), 10) || 0, false);
+			};
+			stepTimers[id] = setTimeout(run, 450);
+		}
+	});
+
+	/* ---------- Login page: tabs and show/hide password ---------- */
+
+	var auth = document.querySelector('.afa-auth');
+	if (auth) {
+		var tabButtons = auth.querySelectorAll('[data-afa-tab]');
+		var panels = auth.querySelectorAll('[data-afa-panel]');
+		var showTab = function (name) {
+			tabButtons.forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-afa-tab') === name ? 'true' : 'false'); });
+			panels.forEach(function (p) { p.hidden = p.getAttribute('data-afa-panel') !== name; });
+		};
+		if (tabButtons.length) {
+			showTab(auth.classList.contains('is-register') || window.location.hash === '#register' ? 'register' : 'login');
+			tabButtons.forEach(function (b) {
+				b.addEventListener('click', function () { showTab(b.getAttribute('data-afa-tab')); });
+			});
+		}
+
+		var pw = auth.querySelector('#password');
+		if (pw && pw.parentNode) {
+			var toggle = document.createElement('button');
+			toggle.type = 'button';
+			toggle.className = 'afa-pw-toggle';
+			toggle.textContent = 'Show';
+			toggle.setAttribute('aria-label', 'Show password');
+			toggle.setAttribute('aria-pressed', 'false');
+			pw.parentNode.appendChild(toggle);
+			toggle.addEventListener('click', function () {
+				var reveal = pw.type === 'password';
+				pw.type = reveal ? 'text' : 'password';
+				toggle.textContent = reveal ? 'Hide' : 'Show';
+				toggle.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+				toggle.setAttribute('aria-pressed', reveal ? 'true' : 'false');
+			});
+		}
+	}
 
 	/* ---------- Init ---------- */
 

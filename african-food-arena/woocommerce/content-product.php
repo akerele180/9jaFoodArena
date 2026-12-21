@@ -32,7 +32,13 @@ $excerpt = wp_trim_words( wp_strip_all_tags( $product->get_short_description() )
 		<?php endif; ?>
 		<div class="afa-dish__foot">
 			<span class="afa-dish__price"><?php echo wp_kses_post( $product->get_price_html() ); ?></span>
-			<?php woocommerce_template_loop_add_to_cart(); ?>
+			<?php
+			if ( afa_is_quick_buy( $product ) ) {
+				echo afa_buy_control( $product, 'loop' ); // phpcs:ignore WordPress.Security.EscapeOutput
+			} else {
+				woocommerce_template_loop_add_to_cart();
+			}
+			?>
 		</div>
 	</div>
 </li>
