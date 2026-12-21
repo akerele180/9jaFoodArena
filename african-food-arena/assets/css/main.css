@@ -304,7 +304,20 @@ ul.products {
 }
 .woocommerce-message { border-color: #1b9b52; background: #e9f8ef; }
 .woocommerce-error { border-color: var(--pepper); background: #fdeceb; flex-direction: column; align-items: flex-start; gap: .35rem; }
+html.afa-js .woocommerce-message { display: none; }
 .woocommerce-message .button { order: 2; margin-left: auto; padding: .5rem 1.1rem; }
+
+/* Toasts */
+.afa-toasts { position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); z-index: 120; display: grid; gap: .5rem; width: min(520px, calc(100% - 2rem)); pointer-events: none; }
+.afa-toast { pointer-events: auto; display: flex; align-items: center; gap: .85rem; padding: .8rem .75rem .8rem 1rem; border-radius: 16px; background: var(--midnight); color: #fff; box-shadow: 0 14px 34px rgba(7, 21, 68, .35); animation: afa-toast-in .25s ease-out; transition: opacity .25s, transform .25s; }
+.afa-toast.is-leaving { opacity: 0; transform: translateY(8px); }
+.afa-toast__icon { flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: #2fbf71; display: grid; place-items: center; font-weight: 800; font-size: .95rem; }
+.afa-toast p { margin: 0; flex: 1; font-weight: 600; line-height: 1.35; }
+.afa-toast__action { flex: none; color: var(--saffron); font-weight: 800; white-space: nowrap; }
+.afa-toast__action:hover { color: #fff; }
+.afa-toast__close { flex: none; width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; font-size: 1.2rem; line-height: 1; cursor: pointer; }
+.afa-toast :focus-visible { outline-color: #fff; }
+@keyframes afa-toast-in { from { opacity: 0; transform: translateY(10px); } }
 
 /* Forms */
 .woocommerce form .form-row { margin: 0 0 1.1rem; }
@@ -351,6 +364,14 @@ textarea { min-height: 6.5rem; resize: vertical; }
 form.cart { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
 .single_add_to_cart_button { padding: 1rem 2.25rem; font-size: 1.15rem; }
 .quantity .qty { width: 5rem; text-align: center; font: inherit; font-weight: 700; padding: .85rem .5rem; border: 2px solid var(--line); border-radius: 999px; }
+.quantity.afa-qty { display: inline-flex; align-items: center; border: 2px solid var(--line); border-radius: 999px; background: #fff; padding: 3px; }
+.quantity.afa-qty:focus-within { border-color: var(--blue); }
+.quantity.afa-qty .qty { width: 3rem; padding: .5rem 0; border: 0; background: transparent; box-shadow: none; text-align: center; -moz-appearance: textfield; appearance: textfield; }
+.quantity.afa-qty .qty:focus { outline: none; box-shadow: none; }
+.quantity.afa-qty .qty::-webkit-outer-spin-button, .quantity.afa-qty .qty::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.afa-qty__btn { flex: none; width: 2.5rem; height: 2.5rem; border: 0; border-radius: 50%; background: var(--warm); color: var(--midnight); font: 700 1.4rem/1 var(--font-body); cursor: pointer; display: grid; place-items: center; padding: 0; transition: background-color .15s; }
+.afa-qty__btn:hover:not(:disabled) { background: var(--saffron); }
+.afa-qty__btn:disabled { opacity: .35; cursor: not-allowed; }
 table.variations { border: 0; margin-bottom: 1rem; width: 100%; }
 table.variations th, table.variations td { display: block; padding: 0; text-align: left; border: 0; }
 table.variations label { font-weight: 700; display: block; margin-bottom: .35rem; }
@@ -390,7 +411,7 @@ ul#shipping_method li:only-child input[type="hidden"] + label { cursor: default;
 .woocommerce-cart-form__contents thead { display: none; }
 .woocommerce-cart-form__contents tbody { display: block; }
 .woocommerce-cart-form__contents tr.cart_item {
-	display: grid; grid-template-columns: 2rem 5.25rem minmax(0, 1fr) 5.5rem 6rem; align-items: center; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line);
+	display: grid; grid-template-columns: 2rem 5.25rem minmax(0, 1fr) 9rem 6rem; align-items: center; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line);
 }
 .woocommerce-cart-form__contents td { padding: 0; border: 0; text-align: left; }
 .woocommerce-cart-form__contents td::before { display: none; }
@@ -437,17 +458,23 @@ form.checkout.afa-is-pickup #billing_state_field,
 form.checkout.afa-is-pickup #billing_postcode_field,
 form.checkout.afa-is-pickup #billing_country_field { display: none; }
 
-/* All payment options live in the order summary. Hide the express buttons
-   (Apple Pay, Google Pay, Amazon Pay, Link, PayPal) payment plugins add above the form. */
-.afa-checkout__main [id^="wc-stripe-express-checkout"],
-.afa-checkout__main [id^="wc-stripe-payment-request"],
-.afa-checkout__main .wc-stripe-express-checkout-wrapper,
-.afa-checkout__main .wcpay-express-checkout-wrapper,
-.afa-checkout__main [id^="wcpay-express-checkout"],
+/* Payment lives only in the "Payment options" box at checkout. Hide the express
+   buttons (Apple Pay, Google Pay, Amazon Pay, Link, PayPal) that payment plugins
+   add to product pages, the cart page, the cart drawer and above the checkout form. */
+[id^="wc-stripe-express-checkout"],
+[id^="wc-stripe-payment-request"],
+.wc-stripe-express-checkout-wrapper,
+.wc-stripe-product-checkout-container,
+.wcpay-express-checkout-wrapper,
+[id^="wcpay-express-checkout"],
+[id^="wcpay-payment-request"],
+.wc-square-wallet-buttons,
+#wc-square-digital-wallet,
+.single-product [id^="ppc-button"],
+.woocommerce-cart [id^="ppc-button"],
+.afa-drawer [id^="ppc-button"],
 .afa-checkout__main [id^="ppc-button"],
-.afa-checkout__main .ppcp-express-checkout,
-.woocommerce-checkout .wc-square-wallet-buttons,
-.woocommerce-checkout #wc-square-digital-wallet { display: none !important; }
+.ppcp-express-checkout { display: none !important; }
 
 #payment { background: transparent; }
 #payment ul.payment_methods { list-style: none; margin: 1.25rem 0; padding: 0; display: grid; gap: .6rem; }

@@ -51,7 +51,7 @@ add_action( 'after_setup_theme', 'afa_setup' );
 function afa_head_script() {
 	?>
 	<script>
-	(function(){var t='pickup';try{if(localStorage.getItem('afa_order_type')==='delivery'){t='delivery';}}catch(e){}document.documentElement.classList.add('afa-type-'+t);})();
+	(function(){var t='pickup';try{if(localStorage.getItem('afa_order_type')==='delivery'){t='delivery';}}catch(e){}document.documentElement.classList.add('afa-type-'+t,'afa-js');})();
 	</script>
 	<?php
 	if ( ! has_site_icon() ) {

@@ -149,6 +149,151 @@
 		});
 	}
 
+	/* ---------- Quantity: plus and minus buttons ---------- */
+
+	function stepQuantity(input, dir) {
+		var min = parseFloat(input.min);
+		var max = parseFloat(input.max);
+		var inc = parseFloat(input.step) || 1;
+		var val = parseFloat(input.value);
+		if (isNaN(val)) { val = isNaN(min) ? 0 : min; }
+		var next = val + dir * inc;
+		if (!isNaN(max) && next > max) { next = max; }
+		if (!isNaN(min) && next < min) { next = min; }
+		if (next === val) { return; }
+		input.value = next;
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		input.dispatchEvent(new Event('change', { bubbles: true }));
+	}
+
+	function qtyButton(kind, label, symbol) {
+		var btn = document.createElement('button');
+		btn.type = 'button';
+		btn.className = 'afa-qty__btn afa-qty__btn--' + kind;
+		btn.setAttribute('aria-label', label);
+		btn.textContent = symbol;
+		return btn;
+	}
+
+	function enhanceQuantity(scope) {
+		(scope || document).querySelectorAll('.quantity').forEach(function (wrap) {
+			var input = wrap.querySelector('input.qty');
+			if (!input || input.type !== 'number' || wrap.classList.contains('afa-qty')) { return; }
+
+			var minus = qtyButton('minus', 'Decrease quantity', '\u2212');
+			var plus = qtyButton('plus', 'Increase quantity', '+');
+			wrap.classList.add('afa-qty');
+			wrap.insertBefore(minus, input);
+			wrap.appendChild(plus);
+
+			function refresh() {
+				var val = parseFloat(input.value) || 0;
+				var min = parseFloat(input.min);
+				var max = parseFloat(input.max);
+				minus.disabled = !isNaN(min) && val <= min;
+				plus.disabled = !isNaN(max) && val >= max;
+			}
+
+			minus.addEventListener('click', function () { stepQuantity(input, -1); });
+			plus.addEventListener('click', function () { stepQuantity(input, 1); });
+			input.addEventListener('input', refresh);
+			input.addEventListener('change', refresh);
+			refresh();
+		});
+	}
+
+	enhanceQuantity();
+	if ($) {
+		$(document.body).on('updated_cart_totals updated_wc_div', function () { enhanceQuantity(); });
+	}
+
+	/* ---------- Toasts: success messages pop up and fade away ---------- */
+
+	var toastBox = null;
+
+	function showToast(text, action) {
+		if (!toastBox) {
+			toastBox = document.createElement('div');
+			toastBox.className = 'afa-toasts';
+			toastBox.setAttribute('role', 'status');
+			toastBox.setAttribute('aria-live', 'polite');
+			document.body.appendChild(toastBox);
+		}
+
+		var toast = document.createElement('div');
+		toast.className = 'afa-toast';
+
+		var icon = document.createElement('span');
+		icon.className = 'afa-toast__icon';
+		icon.setAttribute('aria-hidden', 'true');
+		icon.textContent = '\u2713';
+
+		var msg = document.createElement('p');
+		msg.textContent = text;
+
+		toast.appendChild(icon);
+		toast.appendChild(msg);
+
+		if (action && action.href) {
+			var link = document.createElement('a');
+			link.className = 'afa-toast__action';
+			link.href = action.href;
+			link.textContent = action.label || 'View';
+			toast.appendChild(link);
+		}
+
+		var close = document.createElement('button');
+		close.type = 'button';
+		close.className = 'afa-toast__close';
+		close.setAttribute('aria-label', 'Dismiss');
+		close.textContent = '\u00d7';
+		toast.appendChild(close);
+
+		var timer = null;
+		function dismiss() {
+			clearTimeout(timer);
+			toast.classList.add('is-leaving');
+			setTimeout(function () { toast.remove(); }, 250);
+		}
+		function arm(ms) { clearTimeout(timer); timer = setTimeout(dismiss, ms); }
+
+		close.addEventListener('click', dismiss);
+		toast.addEventListener('mouseenter', function () { clearTimeout(timer); });
+		toast.addEventListener('mouseleave', function () { arm(2000); });
+		toast.addEventListener('focusin', function () { clearTimeout(timer); });
+
+		toastBox.appendChild(toast);
+		arm(5000);
+	}
+
+	function noticeToToast(notice) {
+		var copy = notice.cloneNode(true);
+		var btn = copy.querySelector('a.button, a.wc-forward');
+		var action = null;
+		if (btn) {
+			action = { href: btn.getAttribute('href'), label: btn.textContent.trim() };
+			btn.remove();
+		}
+		var text = copy.textContent.replace(/\s+/g, ' ').trim();
+		notice.remove();
+		if (text) { showToast(text, action); }
+	}
+
+	function findNotices(root) {
+		var found = [];
+		if (!root || root.nodeType !== 1) { return found; }
+		if (root.matches('.woocommerce-message')) { found.push(root); }
+		root.querySelectorAll('.woocommerce-message').forEach(function (n) { found.push(n); });
+		return found;
+	}
+
+	findNotices(document.body).forEach(noticeToToast);
+	new MutationObserver(function (mutations) {
+		mutations.forEach(function (m) {
+			m.addedNodes.forEach(function (node) { findNotices(node).forEach(noticeToToast); });
+		});
+	}).observe(document.body, { childList: true, subtree: true });
+
 	/* ---------- Init ---------- */
 
 	setType(currentType(), false);
