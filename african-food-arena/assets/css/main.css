@@ -276,7 +276,6 @@ ul.products {
 .afa-post h2 a { color: var(--midnight); text-decoration: none; }
 .afa-post__meta { color: var(--muted); font-size: .95rem; }
 .afa-post__img img, .afa-post__hero img { border-radius: var(--radius-lg); width: 100%; }
-.afa-notfound .afa-btn + .afa-btn { margin-left: .5rem; }
 .navigation.pagination { margin-top: 2rem; }
 .page-numbers, .woocommerce-pagination .page-numbers { display: inline-block; padding: .45rem .9rem; border-radius: 999px; text-decoration: none; font-weight: 700; }
 .page-numbers.current { background: var(--blue); color: #fff; }
@@ -296,16 +295,34 @@ ul.products {
 
 /* 7. WooCommerce --------------------------------------------------------- */
 
-/* Notices */
+/* Notices: rounded cards with an icon instead of a side border */
 .woocommerce-notices-wrapper:empty { display: none; }
 .woocommerce-message, .woocommerce-info, .woocommerce-error {
-	display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1rem; list-style: none;
-	margin: 0 0 1.5rem; padding: 1rem 1.25rem; border-radius: var(--radius); border-left: 6px solid var(--blue); background: var(--blue-tint);
+	position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: .4rem 1rem; list-style: none;
+	margin: 0 0 1.5rem; padding: 1rem 1.25rem 1rem 4.1rem; min-height: 4rem;
+	border-radius: var(--radius-lg); background: var(--blue-tint); color: var(--midnight); font-weight: 500;
 }
-.woocommerce-message { border-color: #1b9b52; background: #e9f8ef; }
-.woocommerce-error { border-color: var(--pepper); background: #fdeceb; flex-direction: column; align-items: flex-start; gap: .35rem; }
+.woocommerce-message::before, .woocommerce-info::before, .woocommerce-error::before {
+	content: "i"; position: absolute; left: 1.15rem; top: 50%; transform: translateY(-50%);
+	width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 50%;
+	background: var(--blue); color: #fff; font: 800 1.1rem/1 var(--font-display);
+}
+.woocommerce-message { background: #e7f7ee; }
+.woocommerce-message::before { content: "\2713"; background: #1b9b52; }
+.woocommerce-error { background: #fdecea; flex-direction: column; align-items: flex-start; padding-block: 1.1rem; }
+.woocommerce-error::before { content: "!"; background: var(--pepper); top: 1.1rem; transform: none; }
+.woocommerce-error li { margin: 0; }
+.woocommerce-info a, .woocommerce-error a { font-weight: 700; }
+.woocommerce-form-coupon-toggle .woocommerce-info::before { content: "%"; background: var(--saffron); color: var(--midnight); }
+.woocommerce-form-login-toggle .woocommerce-info::before { content: "?"; }
 html.afa-js .woocommerce-message:not(.woocommerce-info) { display: none; }
 .woocommerce-message .button { order: 2; margin-left: auto; padding: .5rem 1.1rem; }
+.woocommerce-form-coupon { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .75rem; margin-bottom: 1.5rem; padding: 1.25rem; border: 2px dashed var(--line); border-radius: var(--radius-lg); }
+.woocommerce-form-coupon > p:first-child { flex: 1 1 100%; margin: 0; }
+.woocommerce-form-coupon .form-row { margin: 0 !important; }
+.woocommerce-form-coupon .form-row-first { flex: 1 1 220px; }
+.woocommerce-form-coupon .clear { display: none; }
+.woocommerce-thankyou-order-received { display: none; }
 
 /* Toasts */
 .afa-toasts { position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); z-index: 120; display: grid; gap: .5rem; width: min(520px, calc(100% - 2rem)); pointer-events: none; }
@@ -333,7 +350,8 @@ html.afa-js .woocommerce-message:not(.woocommerce-info) { display: none; }
 .afa-empty-state--compact .afa-empty-state__art { width: 230px; margin-bottom: .75rem; }
 .afa-empty-state--compact h3 { font-size: 1.5rem; }
 .afa-empty-state--compact p { font-size: 1rem; margin-bottom: 1.1rem; }
-.afa-empty-state .afa-btn { width: auto; }
+.afa-empty-state__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+.afa-empty-state--lost, .afa-empty-state--thanks { padding-block: clamp(2.5rem, 7vw, 5rem); }
 .woocommerce-mini-cart__empty-message,
 .woocommerce-orders .woocommerce-MyAccount-content .woocommerce-info { display: none; }
 
@@ -345,6 +363,10 @@ html.afa-js .woocommerce-message:not(.woocommerce-info) { display: none; }
 @keyframes afa-steam { 0% { opacity: 0; transform: translateY(10px); } 35% { opacity: .55; } 100% { opacity: 0; transform: translateY(-14px); } }
 @keyframes afa-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @keyframes afa-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.7); } }
+
+/* Loading spinner while WooCommerce updates the cart or checkout */
+.blockUI.blockOverlay::before { content: ""; position: absolute; top: 50%; left: 50%; width: 2rem; height: 2rem; margin: -1rem 0 0 -1rem; border: 3px solid var(--line); border-top-color: var(--blue); border-radius: 50%; animation: afa-spin .7s linear infinite; }
+@keyframes afa-spin { to { transform: rotate(360deg); } }
 
 /* Forms */
 .woocommerce form .form-row { margin: 0 0 1.1rem; }
@@ -451,6 +473,8 @@ ul#shipping_method li:only-child input[type="hidden"] + label { cursor: default;
 .woocommerce-cart-form__contents td.actions { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; padding-top: 1.25rem; text-align: left; }
 .coupon { display: flex; gap: .5rem; flex-wrap: wrap; }
 .coupon .input-text { width: 12rem; }
+/* The cart updates by itself when quantities change (see main.js) */
+html.afa-js button[name="update_cart"] { display: none; }
 button[name="update_cart"] { background: transparent; border-color: var(--line); color: var(--midnight); }
 .cart-collaterals { position: sticky; top: calc(var(--header-h) + 1.5rem); }
 .cart_totals { background: var(--warm); border-radius: var(--radius-lg); padding: 1.5rem; }

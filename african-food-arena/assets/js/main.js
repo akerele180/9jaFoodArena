@@ -212,6 +212,33 @@
 		$(document.body).on('updated_cart_totals updated_wc_div', function () { enhanceQuantity(); });
 	}
 
+	/* ---------- Cart page: update automatically when a quantity changes ---------- */
+
+	var cartTimer = null;
+
+	function autoUpdateCart() {
+		var form = document.querySelector('.woocommerce-cart-form');
+		var btn = form && form.querySelector('button[name="update_cart"]');
+		if (!btn) { return; }
+		// Wait if WooCommerce is still busy with a previous update.
+		if (form.classList.contains('processing')) {
+			cartTimer = setTimeout(autoUpdateCart, 400);
+			return;
+		}
+		btn.disabled = false;
+		btn.removeAttribute('aria-disabled');
+		btn.click();
+	}
+
+	['input', 'change'].forEach(function (type) {
+		document.addEventListener(type, function (event) {
+			var el = event.target;
+			if (!el.matches || !el.matches('.woocommerce-cart-form input.qty')) { return; }
+			clearTimeout(cartTimer);
+			cartTimer = setTimeout(autoUpdateCart, 700);
+		});
+	});
+
 	/* ---------- Toasts: success messages pop up and fade away ---------- */
 
 	var toastBox = null;

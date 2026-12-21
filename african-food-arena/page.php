@@ -7,6 +7,8 @@
 
 $wide = function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() );
 
+$confirmed = function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-received' );
+
 get_header();
 ?>
 <main id="main" class="afa-main">
@@ -14,7 +16,7 @@ get_header();
 		<?php while ( have_posts() ) : the_post(); ?>
 			<article <?php post_class(); ?>>
 				<header class="afa-pagehead">
-					<h1><?php the_title(); ?></h1>
+					<h1><?php echo $confirmed ? esc_html__( 'Order confirmed', 'afa' ) : esc_html( get_the_title() ); ?></h1>
 				</header>
 				<div class="afa-content"><?php the_content(); ?></div>
 			</article>
