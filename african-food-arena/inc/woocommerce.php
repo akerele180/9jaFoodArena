@@ -360,6 +360,16 @@ add_action(
 		$type  = afa_posted_order_type() ? afa_posted_order_type() : 'pickup';
 		$phone = isset( $data['billing_phone'] ) ? trim( (string) $data['billing_phone'] ) : '';
 
+		// Pickup hides the address fields, so an error about them must never block an order.
+		if ( 'pickup' === $type ) {
+			foreach ( array( 'billing_address_1', 'billing_address_2', 'billing_city', 'billing_state', 'billing_postcode' ) as $address_key ) {
+				if ( '' === trim( isset( $data[ $address_key ] ) ? (string) $data[ $address_key ] : '' ) ) {
+					$errors->remove( $address_key . '_required' );
+					$errors->remove( $address_key . '_validation' );
+				}
+			}
+		}
+
 		if ( ! afa_phone_required( $type ) ) {
 			if ( '' === $phone ) {
 				$errors->remove( 'billing_phone_required' );
@@ -411,10 +421,10 @@ add_action(
 		$pickup = afa_is_pickup_rate( isset( $data['shipping_method'] ) ? $data['shipping_method'] : array() );
 
 		if ( 'delivery' === $type && $pickup ) {
-			$errors->add( 'afa_delivery', __( 'Delivery isn’t available for that address. Choose pickup, or try a different address.', 'afa' ) );
+			$errors->add( 'afa_delivery', __( 'Delivery isn’t available for that address. Choose pickup, or try a different address.', 'afa' ), array( 'id' => 'afa_order_type' ) );
 		}
 		if ( 'pickup' === $type && ! $pickup ) {
-			$errors->add( 'afa_pickup', __( 'Pickup isn’t available right now. Please switch to delivery or contact us.', 'afa' ) );
+			$errors->add( 'afa_pickup', __( 'Pickup isn’t available right now. Please switch to delivery or contact us.', 'afa' ), array( 'id' => 'afa_order_type' ) );
 		}
 	},
 	10,

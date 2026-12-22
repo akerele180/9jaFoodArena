@@ -517,6 +517,162 @@
 		});
 	}
 
+	/* ---------- Form validation: clear messages beside each field ---------- */
+
+	var FIELD_TEXT = {
+		email: 'Enter a valid email address, like name@example.com.',
+		postcode: 'Enter a 5-digit ZIP code, like 75001.',
+		phone: 'Enter a valid phone number, like 555-123-4567.',
+		required: {
+			'default': 'Please fill this in.',
+			billing_first_name: 'Please enter your first name.',
+			billing_last_name: 'Please enter your last name.',
+			billing_email: 'Please enter your email address.',
+			billing_phone: 'We need a phone number so we can reach you about your order.',
+			billing_address_1: 'Please enter your street address.',
+			billing_city: 'Please enter your city.',
+			billing_state: 'Please choose your state.',
+			billing_postcode: 'Please enter your ZIP code.',
+			afa_ready_time: 'Please choose when you want it.',
+			username: 'Please enter your username or email.',
+			password: 'Please enter your password.',
+			reg_email: 'Please enter your email address.',
+			reg_username: 'Please choose a username.',
+			reg_password: 'Please choose a password.',
+			account_password: 'Please choose a password for your account.',
+			terms: 'Please accept the terms to continue.'
+		}
+	};
+
+	function rowField(row) {
+		return row.querySelector('input:not([type="hidden"]), select, textarea');
+	}
+
+	function messageText(row, field) {
+		if (row.classList.contains('woocommerce-invalid-email')) { return FIELD_TEXT.email; }
+		if (row.classList.contains('woocommerce-invalid-postcode')) { return FIELD_TEXT.postcode; }
+		if (row.classList.contains('woocommerce-invalid-phone')) { return FIELD_TEXT.phone; }
+		if (row.getAttribute('data-afa-message')) { return row.getAttribute('data-afa-message'); }
+		return FIELD_TEXT.required[field.id] || FIELD_TEXT.required['default'];
+	}
+
+	function syncFieldMessage(row) {
+		var field = rowField(row);
+		if (!field) { return; }
+		var msg = row.querySelector('.afa-field-error');
+
+		if (!row.classList.contains('woocommerce-invalid')) {
+			if (msg) { msg.remove(); }
+			field.removeAttribute('aria-invalid');
+			row.removeAttribute('data-afa-message');
+			return;
+		}
+
+		var text = messageText(row, field);
+		if (!msg) {
+			msg = document.createElement('span');
+			msg.className = 'afa-field-error';
+			msg.id = (field.id || 'field') + '-error';
+			msg.setAttribute('role', 'alert');
+			row.appendChild(msg);
+		}
+		if (msg.textContent !== text) { msg.textContent = text; }
+		field.setAttribute('aria-invalid', 'true');
+		field.setAttribute('aria-describedby', msg.id);
+	}
+
+	// WooCommerce marks fields with classes as people type and leave them; show text for them.
+	new MutationObserver(function (mutations) {
+		mutations.forEach(function (m) {
+			if (m.target.nodeType === 1 && m.target.classList.contains('form-row')) { syncFieldMessage(m.target); }
+		});
+	}).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+
+	// Login, registration and password reset are checked here before they are sent.
+	var INVALID = ['woocommerce-invalid', 'woocommerce-invalid-required-field', 'woocommerce-invalid-email'];
+
+	function checkRequired(form) {
+		var firstBad = null;
+		form.querySelectorAll('input[required], input[aria-required="true"], select[required]').forEach(function (field) {
+			var row = field.closest('.form-row');
+			if (!row || field.type === 'hidden' || field.disabled || field.offsetParent === null) { return; }
+			var value = field.value.trim();
+			var empty = field.type === 'checkbox' ? !field.checked : !value;
+			var badEmail = !empty && field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+			INVALID.forEach(function (c) { row.classList.remove(c); });
+			if (empty || badEmail) {
+				row.classList.add('woocommerce-invalid', empty ? 'woocommerce-invalid-required-field' : 'woocommerce-invalid-email');
+				if (!firstBad) { firstBad = field; }
+			}
+		});
+		return firstBad;
+	}
+
+	document.addEventListener('submit', function (event) {
+		var form = event.target;
+		if (!form.matches || !form.matches('.afa-auth form, form.lost_reset_password')) { return; }
+		var bad = checkRequired(form);
+		if (bad) {
+			event.preventDefault();
+			bad.focus();
+		}
+	});
+
+	document.addEventListener('input', function (event) {
+		var row = event.target.closest && event.target.closest('.afa-auth .form-row, form.lost_reset_password .form-row');
+		if (row && row.classList.contains('woocommerce-invalid')) {
+			INVALID.forEach(function (c) { row.classList.remove(c); });
+		}
+	});
+
+	// Move each field's error out of the red summary box and put it under that field.
+	// Errors that don't belong to a field (a declined card, say) stay in the box.
+	function inlineCheckoutErrors() {
+		var group = document.querySelector('.woocommerce-NoticeGroup-checkout');
+		if (!group) { return; }
+
+		group.querySelectorAll('li').forEach(function (li) {
+			var link = li.querySelector('a[href^="#"], a[data-id]');
+			var id = li.getAttribute('data-id') || (link && (link.getAttribute('data-id') || (link.getAttribute('href') || '').replace(/^#/, ''))) || '';
+			if (!id) { return; }
+			var text = li.textContent.replace(/\s+/g, ' ').trim();
+
+			// Problems with the Pickup / Delivery choice go under those cards.
+			if (id === 'afa_order_type') {
+				var note = document.querySelector('[data-afa-type-note]');
+				if (note) { note.textContent = text; note.hidden = false; li.remove(); }
+				return;
+			}
+
+			var field = document.getElementById(id) || document.getElementById(id.replace(/_field$/, ''));
+			var row = field ? field.closest('.form-row') : document.getElementById(id);
+			if (!row || row.offsetParent === null) { return; }
+
+			if (!row.classList.contains('woocommerce-invalid')) {
+				row.setAttribute('data-afa-message', text);
+				row.classList.add('woocommerce-invalid');
+			}
+			syncFieldMessage(row);
+			li.remove();
+		});
+
+		if (!group.querySelector('li')) { group.remove(); }
+	}
+
+	// After a failed checkout, show each error beside its field and go to the first one.
+	if ($) {
+		$(document.body).on('checkout_error', function () {
+			inlineCheckoutErrors();
+			setTimeout(function () {
+				var bad = document.querySelector('form.checkout .woocommerce-invalid input:not([type="hidden"]), form.checkout .woocommerce-invalid select, form.checkout .woocommerce-invalid textarea');
+				if (!bad || bad.offsetParent === null) { return; }
+				$('html, body').stop(true);
+				bad.focus({ preventScroll: true });
+				bad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+			}, 150);
+		});
+	}
+
 	/* ---------- Init ---------- */
 
 	setType(currentType(), false);
