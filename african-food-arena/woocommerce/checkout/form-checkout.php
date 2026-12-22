@@ -17,7 +17,7 @@ if ( ! $checkout->is_registration_enabled() && $checkout->is_registration_requir
 	return;
 }
 ?>
-<form name="checkout" method="post" class="checkout woocommerce-checkout" action="<?php echo esc_url( wc_get_checkout_url() ); ?>" enctype="multipart/form-data" aria-label="<?php echo esc_attr__( 'Checkout', 'woocommerce' ); ?>">
+<form name="checkout" method="post" class="checkout woocommerce-checkout" action="<?php echo esc_url( wc_get_checkout_url() ); ?>" enctype="multipart/form-data" novalidate aria-label="<?php echo esc_attr__( 'Checkout', 'woocommerce' ); ?>">
 	<div class="afa-checkout">
 		<div class="afa-checkout__main">
 			<?php if ( $checkout->get_checkout_fields() ) : ?>

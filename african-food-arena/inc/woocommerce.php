@@ -132,12 +132,29 @@ add_filter(
 				'Your cart is currently empty.'    => __( 'Your cart is empty. Add something tasty from the menu.', 'afa' ),
 				'Related products'                 => __( 'You might also like', 'afa' ),
 				'Proceed to checkout'              => __( 'Go to checkout', 'afa' ),
+				'%s is a required field.'          => __( '%s is needed to place your order.', 'afa' ),
+				'%s is not a valid postcode / ZIP.' => __( '%s doesn’t look right. Try a 5-digit ZIP, like 75001.', 'afa' ),
+				'%s is not a valid phone number.'  => __( '%s doesn’t look right. Try a number like 555-123-4567.', 'afa' ),
+				'%s is not a valid email address.' => __( '%s doesn’t look right. Try something like name@example.com.', 'afa' ),
 			);
 		}
 		return isset( $map[ $text ] ) ? $map[ $text ] : $translated;
 	},
 	10,
 	3
+);
+
+// Error messages name the field ("Phone"), not "Billing Phone".
+add_filter(
+	'gettext_with_context',
+	function ( $translated, $text, $context, $domain ) {
+		if ( 'woocommerce' === $domain && 'checkout-validation' === $context && in_array( $text, array( 'Billing %s', 'Shipping %s' ), true ) ) {
+			return '%s';
+		}
+		return $translated;
+	},
+	10,
+	4
 );
 
 /* -------------------------------------------------------------------------
@@ -229,7 +246,20 @@ add_filter(
 		}
 
 		if ( isset( $fields['billing']['billing_phone'] ) ) {
-			$fields['billing']['billing_phone']['required'] = true;
+			$fields['billing']['billing_phone']['required']     = true;
+			$fields['billing']['billing_phone']['placeholder']  = '555-123-4567';
+			$fields['billing']['billing_phone']['autocomplete'] = 'tel';
+			$fields['billing']['billing_phone']['type']         = 'tel';
+		}
+		if ( isset( $fields['billing']['billing_email'] ) ) {
+			$fields['billing']['billing_email']['placeholder'] = 'name@example.com';
+		}
+		if ( isset( $fields['billing']['billing_postcode'] ) ) {
+			$fields['billing']['billing_postcode']['placeholder']       = '75001';
+			$fields['billing']['billing_postcode']['custom_attributes'] = array(
+				'inputmode' => 'numeric',
+				'maxlength' => '10',
+			);
 		}
 
 		$fields['order']['order_comments']['label']       = __( 'Notes for the kitchen', 'afa' );

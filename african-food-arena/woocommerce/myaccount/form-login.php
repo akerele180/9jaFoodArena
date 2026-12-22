@@ -77,7 +77,7 @@ do_action( 'woocommerce_before_customer_login_form' );
 				<h2><?php esc_html_e( 'Create your account', 'afa' ); ?></h2>
 				<p class="afa-auth__sub"><?php esc_html_e( 'It takes a minute, and your next order is faster.', 'afa' ); ?></p>
 
-				<form method="post" class="woocommerce-form woocommerce-form-register register" <?php do_action( 'woocommerce_register_form_tag' ); ?>>
+				<form method="post" class="woocommerce-form woocommerce-form-register register" novalidate <?php do_action( 'woocommerce_register_form_tag' ); ?>>
 					<?php do_action( 'woocommerce_register_form_start' ); ?>
 
 					<?php if ( 'no' === get_option( 'woocommerce_registration_generate_username' ) ) : ?>
