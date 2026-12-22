@@ -88,6 +88,7 @@ add_filter( 'woocommerce_show_page_title', '__return_false' );
 
 /* -------------------------------------------------------------------------
  * Customer sign-up: email + a password they choose, logged in straight away.
+ * Guests can still check out without an account; creating one is optional.
  * Controlled by Appearance > Customize > Customer accounts.
  * ---------------------------------------------------------------------- */
 
@@ -100,6 +101,10 @@ foreach (
 		'woocommerce_enable_myaccount_registration' => 'yes',
 		'woocommerce_registration_generate_password' => 'no',
 		'woocommerce_registration_generate_username' => 'yes',
+		// Checkout: guests can order without an account, and can optionally create one.
+		'woocommerce_enable_guest_checkout'           => 'yes',
+		'woocommerce_enable_signup_and_login_from_checkout' => 'yes',
+		'woocommerce_enable_checkout_login_reminder'  => 'yes',
 	) as $afa_option => $afa_value
 ) {
 	add_filter(
@@ -164,6 +169,8 @@ add_filter(
 				'Your cart is currently empty.'    => __( 'Your cart is empty. Add something tasty from the menu.', 'afa' ),
 				'Related products'                 => __( 'You might also like', 'afa' ),
 				'Proceed to checkout'              => __( 'Go to checkout', 'afa' ),
+				'Create an account?'               => __( 'Create an account with these details', 'afa' ),
+				'Create account password'          => __( 'Choose a password', 'afa' ),
 				'%s is a required field.'          => __( '%s is needed to place your order.', 'afa' ),
 				'%s is not a valid postcode / ZIP.' => __( '%s doesn’t look right. Try a 5-digit ZIP, like 75001.', 'afa' ),
 				'%s is not a valid phone number.'  => __( '%s doesn’t look right. Try a number like 555-123-4567.', 'afa' ),
@@ -323,6 +330,17 @@ add_filter(
 	},
 	PHP_INT_MAX,
 	2
+);
+
+// A short, friendly introduction above the optional "Create an account" box.
+add_action(
+	'woocommerce_after_checkout_billing_form',
+	function ( $checkout ) {
+		if ( is_user_logged_in() || ! $checkout->is_registration_enabled() ) {
+			return;
+		}
+		echo '<p class="afa-account-hint">' . esc_html__( 'No account needed. Create one if you’d like to track your orders and check out faster next time.', 'afa' ) . '</p>';
+	}
 );
 
 // The pickup/delivery choice must match the shipping method.

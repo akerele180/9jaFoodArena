@@ -117,7 +117,7 @@ function afa_customize_register( $wp_customize ) {
 		'afa_allow_signup',
 		array(
 			'label'       => __( 'Let customers create an account', 'afa' ),
-			'description' => __( 'Adds a "Create account" tab to the login page. Customers sign up with their email and a password of their choice, and are logged in straight away. Turn off to follow the WooCommerce account settings instead.', 'afa' ),
+			'description' => __( 'Adds a "Create account" tab to the login page and an optional "Create an account" box at checkout. Customers choose their own password and are logged in straight away. Guests can always check out without an account. Turn off to follow the WooCommerce account settings instead.', 'afa' ),
 			'section'     => 'afa_accounts',
 			'type'        => 'checkbox',
 		)

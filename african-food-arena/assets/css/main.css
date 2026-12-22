@@ -522,6 +522,16 @@ button[name="update_cart"] { background: transparent; border-color: var(--line);
 .afa-type__opt input:focus-visible + .afa-type__label { outline: 3px solid var(--blue); outline-offset: 2px; }
 .afa-type__note { margin: .75rem 0 0; padding: .7rem 1rem; border-radius: var(--radius); background: var(--warm); font-weight: 600; }
 
+/* Optional account creation at checkout */
+.afa-account-hint { margin: 1.5rem 0 .75rem; color: var(--muted); }
+.woocommerce-account-fields { margin-top: .5rem; padding: 1.1rem 1.25rem; border: 2px solid var(--line); border-radius: var(--radius-lg); }
+.woocommerce-account-fields .form-row { margin-bottom: 0; }
+.woocommerce-account-fields .woocommerce-form__label-for-checkbox { display: flex; align-items: center; gap: .6rem; margin: 0; font-weight: 700; cursor: pointer; }
+.woocommerce-account-fields input[type="checkbox"] { width: 1.2rem; height: 1.2rem; accent-color: var(--blue); }
+.woocommerce-account-fields div.create-account { margin-top: 1rem; }
+.woocommerce-checkout form.woocommerce-form-login { margin-bottom: 1.5rem; padding: 1.25rem; border: 2px dashed var(--line); border-radius: var(--radius-lg); }
+.woocommerce-checkout form.woocommerce-form-login .form-row-first, .woocommerce-checkout form.woocommerce-form-login .form-row-last { width: auto; float: none; }
+
 /* Address is only needed for delivery (the form gets .afa-is-pickup from main.js) */
 form.checkout.afa-is-pickup #billing_address_1_field,
 form.checkout.afa-is-pickup #billing_address_2_field,
