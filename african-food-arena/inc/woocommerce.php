@@ -87,6 +87,38 @@ add_filter(
 add_filter( 'woocommerce_show_page_title', '__return_false' );
 
 /* -------------------------------------------------------------------------
+ * Customer sign-up: email + a password they choose, logged in straight away.
+ * Controlled by Appearance > Customize > Customer accounts.
+ * ---------------------------------------------------------------------- */
+
+function afa_allow_signup() {
+	return (bool) get_theme_mod( 'afa_allow_signup', true );
+}
+
+foreach (
+	array(
+		'woocommerce_enable_myaccount_registration' => 'yes',
+		'woocommerce_registration_generate_password' => 'no',
+		'woocommerce_registration_generate_username' => 'yes',
+	) as $afa_option => $afa_value
+) {
+	add_filter(
+		'pre_option_' . $afa_option,
+		function ( $pre ) use ( $afa_value ) {
+			// Leave the WooCommerce settings screen showing the real saved values.
+			if ( ( is_admin() && ! wp_doing_ajax() ) || ! afa_allow_signup() ) {
+				return $pre;
+			}
+			return $afa_value;
+		}
+	);
+}
+unset( $afa_option, $afa_value );
+
+// "Medium" is a strong enough password for a food order account.
+add_filter( 'woocommerce_min_password_strength', function () { return 2; } ); // phpcs:ignore
+
+/* -------------------------------------------------------------------------
  * Wording
  * ---------------------------------------------------------------------- */
 

@@ -70,6 +70,9 @@ do_action( 'woocommerce_before_customer_login_form' );
 
 				<?php do_action( 'woocommerce_login_form_end' ); ?>
 			</form>
+			<?php if ( $registration ) : ?>
+				<p class="afa-auth__switch"><?php esc_html_e( 'New here?', 'afa' ); ?> <button type="button" data-afa-switch="register"><?php esc_html_e( 'Create an account', 'afa' ); ?></button></p>
+			<?php endif; ?>
 		</section>
 
 		<?php if ( $registration ) : ?>
@@ -110,6 +113,7 @@ do_action( 'woocommerce_before_customer_login_form' );
 
 					<?php do_action( 'woocommerce_register_form_end' ); ?>
 				</form>
+				<p class="afa-auth__switch"><?php esc_html_e( 'Already have an account?', 'afa' ); ?> <button type="button" data-afa-switch="login"><?php esc_html_e( 'Log in', 'afa' ); ?></button></p>
 			</section>
 		<?php endif; ?>
 

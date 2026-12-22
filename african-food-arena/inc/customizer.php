@@ -98,6 +98,31 @@ function afa_customize_register( $wp_customize ) {
 	afa_add_control( $wp_customize, 'afa_delivery_area', 'afa_store', 'textarea', __( 'Delivery area', 'afa' ), 'sanitize_textarea_field' );
 	afa_add_control( $wp_customize, 'afa_delivery_note', 'afa_store', 'textarea', __( 'Delivery note', 'afa' ), 'sanitize_textarea_field' );
 
+	// Customer accounts.
+	$wp_customize->add_section(
+		'afa_accounts',
+		array(
+			'title' => __( 'Customer accounts', 'afa' ),
+			'panel' => 'afa_panel',
+		)
+	);
+	$wp_customize->add_setting(
+		'afa_allow_signup',
+		array(
+			'default'           => true,
+			'sanitize_callback' => 'rest_sanitize_boolean',
+		)
+	);
+	$wp_customize->add_control(
+		'afa_allow_signup',
+		array(
+			'label'       => __( 'Let customers create an account', 'afa' ),
+			'description' => __( 'Adds a "Create account" tab to the login page. Customers sign up with their email and a password of their choice, and are logged in straight away. Turn off to follow the WooCommerce account settings instead.', 'afa' ),
+			'section'     => 'afa_accounts',
+			'type'        => 'checkbox',
+		)
+	);
+
 	// Footer and social.
 	$wp_customize->add_section(
 		'afa_footer',

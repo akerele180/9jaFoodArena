@@ -596,14 +596,25 @@ html:not(.afa-js) .afa-auth__panel + .afa-auth__panel { margin-top: 2.5rem; padd
 .afa-auth__sub { margin-bottom: 1.5rem; }
 .afa-auth .woocommerce-form { margin: 0; padding: 0; border: 0; }
 .afa-auth .form-row { position: relative; }
-.afa-auth #password { padding-right: 5rem; }
+.afa-auth .afa-pw input { padding-right: 5.25rem; }
+/* WooCommerce adds its own show-password button; ours replaces it */
+.show-password-input { display: none !important; }
+.afa-auth .password-input { display: block; width: 100%; }
 .afa-pw { position: relative; display: block; }
-.afa-pw-toggle { position: absolute; right: .6rem; top: 50%; transform: translateY(-50%); padding: .4rem .75rem; border: 0; border-radius: 999px; background: var(--warm); color: var(--midnight); font: 700 .85rem var(--font-body); cursor: pointer; }
+.afa-pw-toggle { position: absolute; right: .6rem; top: .75rem; line-height: 1.2; padding: .4rem .75rem; border: 0; border-radius: 999px; background: var(--warm); color: var(--midnight); font: 700 .85rem var(--font-body); cursor: pointer; }
 .afa-pw-toggle:hover { background: var(--saffron); }
 .woocommerce-form-login__rememberme { display: flex !important; align-items: center; gap: .55rem; margin-bottom: 1rem !important; font-weight: 600 !important; cursor: pointer; }
 .woocommerce-form-login__rememberme input { width: 1.15rem; height: 1.15rem; accent-color: var(--blue); }
 .afa-auth .woocommerce-form-login__submit, .afa-auth .woocommerce-form-register__submit { width: 100%; padding: 1rem; font-size: 1.1rem; }
 .afa-auth .lost_password { margin: 1.1rem 0 0; text-align: center; }
+.afa-auth__switch { margin: 1.75rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--line); text-align: center; color: var(--muted); }
+.afa-auth__switch button { padding: 0; border: 0; background: none; color: var(--blue); font: 700 1rem var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.afa-auth__switch button:hover { color: var(--blue-dark); }
+.woocommerce-password-strength { margin-top: .5rem; padding: .5rem .9rem; border-radius: 10px; background: var(--warm); font-size: .92rem; font-weight: 600; }
+.woocommerce-password-strength.short, .woocommerce-password-strength.bad { background: #fdecea; color: #b3261e; }
+.woocommerce-password-strength.good { background: #fff3dc; color: #8a5a00; }
+.woocommerce-password-strength.strong { background: #e7f7ee; color: #137a40; }
+.woocommerce-password-hint { display: block; margin-top: .4rem; color: var(--muted); font-size: .88rem; }
 .afa-auth .lost_password a { font-weight: 700; }
 
 /* Responsive ------------------------------------------------------------- */
