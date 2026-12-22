@@ -41,8 +41,38 @@
 	 * On checkout, show only the shipping rate that matches the chosen type,
 	 * pick it for the customer, and explain when delivery isn't available.
 	 */
+	function syncPhoneLabel() {
+		var row = document.getElementById('billing_phone_field');
+		var label = row && row.querySelector('label');
+		var input = row && row.querySelector('input');
+		if (!label || !input) { return; }
+
+		var rule = (window.afaCheckout && window.afaCheckout.phone) || 'delivery';
+		var required = rule === 'always' || (rule === 'delivery' && currentType() === 'delivery');
+
+		label.querySelectorAll('.optional, .required').forEach(function (n) { n.remove(); });
+		var mark = document.createElement('span');
+		if (required) {
+			mark.className = 'required';
+			mark.setAttribute('aria-hidden', 'true');
+			mark.textContent = '*';
+		} else {
+			mark.className = 'optional';
+			mark.textContent = '(optional)';
+		}
+		label.appendChild(document.createTextNode(' '));
+		label.appendChild(mark);
+
+		row.classList.toggle('validate-required', required);
+		input.setAttribute('aria-required', required ? 'true' : 'false');
+		if (!required) {
+			['woocommerce-invalid', 'woocommerce-invalid-required-field'].forEach(function (c) { row.classList.remove(c); });
+		}
+	}
+
 	function syncCheckout() {
 		if (!body.classList.contains('woocommerce-checkout')) { return; }
+		syncPhoneLabel();
 
 		var type = currentType();
 		var list = document.getElementById('shipping_method');

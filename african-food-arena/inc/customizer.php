@@ -95,6 +95,29 @@ function afa_customize_register( $wp_customize ) {
 	afa_add_control( $wp_customize, 'afa_open_time', 'afa_store', 'text', __( 'Opening time (24-hour, HH:MM)', 'afa' ), 'afa_sanitize_time', __( 'Drives the "Open now" label and checkout time slots. Same hours every day, closing before midnight.', 'afa' ) );
 	afa_add_control( $wp_customize, 'afa_close_time', 'afa_store', 'text', __( 'Closing time (24-hour, HH:MM)', 'afa' ), 'afa_sanitize_time' );
 	afa_add_control( $wp_customize, 'afa_prep_minutes', 'afa_store', 'number', __( 'Usual preparation time (minutes)', 'afa' ), 'afa_sanitize_prep' );
+	$wp_customize->add_setting(
+		'afa_phone_rule',
+		array(
+			'default'           => 'delivery',
+			'sanitize_callback' => function ( $value ) {
+				return in_array( $value, array( 'always', 'delivery', 'never' ), true ) ? $value : 'delivery';
+			},
+		)
+	);
+	$wp_customize->add_control(
+		'afa_phone_rule',
+		array(
+			'label'       => __( 'Phone number at checkout', 'afa' ),
+			'description' => __( 'The checkout label and the order check both follow this.', 'afa' ),
+			'section'     => 'afa_store',
+			'type'        => 'select',
+			'choices'     => array(
+				'delivery' => __( 'Required for delivery, optional for pickup', 'afa' ),
+				'always'   => __( 'Always required', 'afa' ),
+				'never'    => __( 'Never required', 'afa' ),
+			),
+		)
+	);
 	afa_add_control( $wp_customize, 'afa_delivery_area', 'afa_store', 'textarea', __( 'Delivery area', 'afa' ), 'sanitize_textarea_field' );
 	afa_add_control( $wp_customize, 'afa_delivery_note', 'afa_store', 'textarea', __( 'Delivery note', 'afa' ), 'sanitize_textarea_field' );
 

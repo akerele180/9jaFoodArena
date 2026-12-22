@@ -230,6 +230,26 @@ function afa_posted_order_type() {
 }
 
 /**
+ * When the phone number is required: 'always', 'delivery' (default) or 'never'.
+ * Set in Appearance > Customize > Restaurant details.
+ */
+function afa_phone_rule() {
+	$rule = get_theme_mod( 'afa_phone_rule', 'delivery' );
+	return in_array( $rule, array( 'always', 'delivery', 'never' ), true ) ? $rule : 'delivery';
+}
+
+function afa_phone_required( $type ) {
+	$rule = afa_phone_rule();
+	if ( 'always' === $rule ) {
+		return true;
+	}
+	if ( 'never' === $rule ) {
+		return false;
+	}
+	return 'delivery' === $type;
+}
+
+/**
  * Whether a list of chosen shipping rate IDs includes local pickup.
  */
 function afa_is_pickup_rate( $rates ) {
@@ -285,7 +305,7 @@ add_filter(
 		}
 
 		if ( isset( $fields['billing']['billing_phone'] ) ) {
-			$fields['billing']['billing_phone']['required']     = true;
+			$fields['billing']['billing_phone']['required']     = afa_phone_required( afa_posted_order_type() ? afa_posted_order_type() : 'pickup' );
 			$fields['billing']['billing_phone']['placeholder']  = '555-123-4567';
 			$fields['billing']['billing_phone']['autocomplete'] = 'tel';
 			$fields['billing']['billing_phone']['type']         = 'tel';
@@ -315,21 +335,58 @@ add_filter(
 
 		return $fields;
 	},
-	99
+	PHP_INT_MAX
 );
 
-// Keep the Phone label honest: some payment plugins mark it optional on screen
-// while checkout still requires it.
+// The Phone label always follows the same rule as the order check below,
+// even if another plugin tries to change it.
 add_filter(
 	'woocommerce_form_field_args',
 	function ( $args, $key ) {
 		if ( 'billing_phone' === $key ) {
-			$args['required'] = true;
+			$type             = afa_posted_order_type() ? afa_posted_order_type() : 'pickup';
+			$args['required'] = afa_phone_required( $type );
 		}
 		return $args;
 	},
 	PHP_INT_MAX,
 	2
+);
+
+// The final word on the phone number, whatever else has added or removed the requirement.
+add_action(
+	'woocommerce_after_checkout_validation',
+	function ( $data, $errors ) {
+		$type  = afa_posted_order_type() ? afa_posted_order_type() : 'pickup';
+		$phone = isset( $data['billing_phone'] ) ? trim( (string) $data['billing_phone'] ) : '';
+
+		if ( ! afa_phone_required( $type ) ) {
+			if ( '' === $phone ) {
+				$errors->remove( 'billing_phone_required' );
+				$errors->remove( 'billing_phone_validation' );
+			}
+		} elseif ( '' === $phone && ! $errors->get_error_message( 'billing_phone_required' ) ) {
+			$errors->add(
+				'billing_phone_required',
+				/* translators: %s: field name */
+				sprintf( __( '%s is a required field.', 'woocommerce' ), '<strong>' . esc_html__( 'Phone', 'woocommerce' ) . '</strong>' ),
+				array( 'id' => 'billing_phone' )
+			);
+		}
+	},
+	20,
+	2
+);
+
+// Tell the checkout script which rule applies.
+add_action(
+	'wp_enqueue_scripts',
+	function () {
+		if ( function_exists( 'is_checkout' ) && is_checkout() ) {
+			wp_localize_script( 'afa-main', 'afaCheckout', array( 'phone' => afa_phone_rule() ) );
+		}
+	},
+	20
 );
 
 // A short, friendly introduction above the optional "Create an account" box.
